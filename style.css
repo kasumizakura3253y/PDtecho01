@@ -1,0 +1,111 @@
+:root {
+  --bg: #e3e1ef;
+  --paper: #ffffff;
+  --ink: #2a2858;
+  --line: #cbc8e2;
+  --navy: #33367a;
+  --blue: #4a4390;
+  --pale: #e6e3f4;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html, body { height: 100%; overflow: hidden; }
+
+body {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Hiragino Mincho ProN", "Yu Mincho", serif;
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  background: linear-gradient(100deg, #2a2858, #33367a 55%, #4a4390);
+  border-bottom: 4px solid;
+  border-image: linear-gradient(90deg, #33367a 25%, #4a4390 25% 50%, #665aa8 50% 75%, #8172b8 75%) 1;
+  color: #fff;
+  padding: calc(5px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) 5px calc(8px + env(safe-area-inset-left));
+}
+
+button {
+  min-height: 40px;
+  min-width: 40px;
+  padding: 4px 11px;
+  border: 1px solid var(--blue);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--navy);
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button:disabled { opacity: 0.4; }
+button.primary { background: var(--blue); color: #fff; }
+button:focus-visible { outline: 3px solid #a99fd8; }
+
+#views { display: flex; gap: 6px; }
+#views button { background: transparent; border-color: #a99fd8; color: #fff; }
+#views button.active { background: #fff; color: var(--navy); }
+
+#status { display: flex; align-items: center; gap: 6px; font-size: 15px; }
+#status span { margin-left: 6px; }
+
+.badges { display: flex; gap: 4px; }
+#status i, .badges i { font-style: normal; min-width: 34px; text-align: center; border: 1px dashed currentColor; border-radius: 6px; }
+#status i.filled { color: #fff; border: 1px solid #fff; }
+#status i.filled:nth-of-type(1) { background: #33367a; }
+#status i.filled:nth-of-type(2) { background: #4a4390; }
+#status i.filled:nth-of-type(3) { background: #665aa8; }
+#status i.filled:nth-of-type(4) { background: #8172b8; }
+#status i { border-radius: 999px !important; }
+.badges i.filled { background: var(--navy); color: #fff; border-style: solid; }
+
+#tools {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 10px;
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+  padding: 4px calc(8px + env(safe-area-inset-right)) 4px calc(8px + env(safe-area-inset-left));
+}
+.group { display: flex; align-items: center; gap: 4px; }
+#title { min-width: 108px; text-align: center; }
+#zoomlevel { min-width: 46px; text-align: center; font-size: 14px; }
+#tools button.active { background: var(--blue); color: #fff; }
+#tools button.color::before { content: ""; display: block; width: 18px; height: 18px; margin: auto; border-radius: 50%; background: var(--c); }
+#tools button.color.active { background: var(--pale); border: 3px solid var(--navy); }
+
+#alert { background: var(--pale); border-bottom: 3px solid var(--navy); padding: 8px 16px; font-weight: bold; }
+
+#stage { flex: 1; position: relative; min-height: 0; overflow: hidden; }
+#paper { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
+
+main { flex: 1; overflow-y: auto; width: 100%; max-width: 1100px; margin: 0 auto; padding: 12px 16px calc(24px + env(safe-area-inset-bottom)); }
+.card { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; margin-bottom: 12px; }
+h2 { font-size: 17px; margin: 0 0 10px; color: var(--navy); border-bottom: 1px solid var(--line); padding-bottom: 6px; }
+p { margin: 0 0 10px; }
+
+button.row { border-radius: 14px; display: grid; grid-template-columns: 2fr auto 1fr 1fr 1fr; align-items: center; gap: 12px; width: 100%; text-align: left; border-color: var(--line); margin-bottom: 8px; padding: 10px 14px; }
+button.row.complete { background: var(--pale); border-color: var(--blue); }
+details { margin: -2px 0 10px 14px; font-size: 14px; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; -webkit-user-select: text; user-select: text; }
+
+@media (max-width: 800px) {
+  button.row { grid-template-columns: 1fr 1fr; }
+}

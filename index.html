@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>PDCA手帳</title>
+  <meta name="theme-color" content="#33367a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="PDCA手帳">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <nav id="views">
+      <button type="button" data-view="month">月間</button>
+      <button type="button" data-view="week">週間</button>
+      <button type="button" data-view="history">記録一覧</button>
+      <button type="button" data-view="backup">バックアップ</button>
+    </nav>
+    <div id="status" hidden></div>
+  </header>
+  <div id="tools" hidden>
+    <div class="group">
+      <button type="button" id="prev" aria-label="前へ">◀</button>
+      <strong id="title"></strong>
+      <button type="button" id="next" aria-label="次へ">▶</button>
+      <button type="button" id="today">今日</button>
+    </div>
+    <div class="group">
+      <button type="button" data-tool="pen" class="active">ペン</button>
+      <button type="button" data-tool="eraser">消しゴム</button>
+      <button type="button" data-color="#1d2b38" class="color active" aria-label="黒" style="--c:#1d2b38"></button>
+      <button type="button" data-color="#1f5fbf" class="color" aria-label="青" style="--c:#1f5fbf"></button>
+      <button type="button" data-color="#12807a" class="color" aria-label="青緑" style="--c:#12807a"></button>
+      <button type="button" data-width="1.333">細</button>
+      <button type="button" data-width="2" class="active">中</button>
+      <button type="button" data-width="4">太</button>
+      <button type="button" id="undo" aria-label="元に戻す">↶</button>
+      <button type="button" id="redo" aria-label="やり直し">↷</button>
+    </div>
+    <div class="group">
+      <button type="button" id="zoomout" aria-label="縮小">－</button>
+      <span id="zoomlevel">100%</span>
+      <button type="button" id="zoomin" aria-label="拡大">＋</button>
+      <button type="button" id="zoomreset">元のサイズ</button>
+    </div>
+  </div>
+  <div id="alert" role="alert" hidden></div>
+  <div id="stage" hidden><canvas id="paper">手書きのページ</canvas></div>
+  <main id="list" hidden></main>
+  <script src="logic.js"></script>
+  <script src="layout.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
