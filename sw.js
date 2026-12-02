@@ -1,6 +1,6 @@
 // アプリのファイルをiPadに保存し、オフラインでも起動できるようにする。
 // ファイルを直して公開し直すときは、下の番号を増やす（v1 → v2）。
-const CACHE = 'pdca-techo-v5';
+const CACHE = 'pdca-techo-v6';
 const FILES = [
   './', 'index.html', 'style.css', 'logic.js', 'layout.js', 'app.js', 'manifest.webmanifest',
   'icon-180.png', 'icon-192.png', 'icon-512.png',

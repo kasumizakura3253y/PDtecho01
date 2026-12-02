@@ -269,7 +269,7 @@ function drawMonth(ctx, layout, page) {
 // ---- 週間ページ ----
 
 function weekLayout(key) {
-  const left = 44;
+  const left = 10;
   const cw = (1170 - left) / 7;
   const start = fromKey(key);
   const days = DAY_NAMES.map((name, i) => {
@@ -278,25 +278,27 @@ function weekLayout(key) {
   });
   // To-Do の4区画。左上から順に番号を振る
   const quadrants = [
-    { label: '重要度 高・緊急度 高', x: 300, y: 949 },
-    { label: '重要度 高・緊急度 低', x: 10, y: 949 },
-    { label: '重要度 低・緊急度 高', x: 300, y: 1115 },
-    { label: '重要度 低・緊急度 低', x: 10, y: 1115 },
-  ].map((q) => ({ ...q, w: 290, h: 166 }));
+    { label: '重要度 高・緊急度 高', x: 425, y: 997 },
+    { label: '重要度 高・緊急度 低', x: 10, y: 997 },
+    { label: '重要度 低・緊急度 高', x: 425, y: 1163 },
+    { label: '重要度 低・緊急度 低', x: 10, y: 1163 },
+  ].map((q) => ({ ...q, w: 415, h: 166 }));
   const rows = quadrants.flatMap((q) => [0, 1, 2, 3].map((i) => box(q.x, q.y + 22 + i * 36, q.w, 36)));
   return {
     type: 'week', key, days, left, cw, quadrants, rows,
-    width: SHEET_W, height: 1292,
-    previous: box(770, 10, 400, 100),
+    // 週のページは、右側のメモの分だけ横に広い。配置を変えるときは logic.js の移し替えも直す
+    width: 1679, height: 1340,
+    previous: box(770, 10, 899, 100),
     goal: box(230, 10, 530, 100),
-    allDay: box(left, 148, cw * 7, 72),
-    time: box(left, 220, cw * 7, 16 * 42),
-    todo: box(10, 925, 580, 356),
+    allDay: box(left, 148, cw * 7, 120),   // 8時より上の3行
+    time: box(left, 268, cw * 7, 16 * 42),
+    memo: box(1180, 120, 489, 824),        // 幅は曜日3列分、高さは曜日の列と同じ
+    todo: box(10, 973, 830, 356),
     checks: rows.map((r) => box(r.x + 6, r.y + 5, 28, 28)),
-    check: box(600, 925, 570, 126),
-    action: box(600, 1061, 570, 140),
-    advice: box(600, 1211, 570, 70),
-    stars: starBoxes(1010, 925),
+    check: box(850, 973, 819, 126),
+    action: box(850, 1109, 819, 140),
+    advice: box(850, 1259, 819, 70),
+    stars: starBoxes(1509, 973),
   };
 }
 
@@ -322,16 +324,16 @@ function progress(layout, page) {
   const todo = usedRows(layout, page).some(Boolean);
   return {
     P: (inkIn(page, layout.goal) || has(old?.goal)) && todo,
-    D: inkIn(page, layout.allDay) || inkIn(page, layout.time) || page.done.includes(true) ||
+    D: inkIn(page, layout.time) || page.done.includes(true) ||   // 8時より上とメモは判定に含めない
        Boolean(old && (old.memos.some(has) || old.tasks.some((t) => t.done || t.days.includes(true)))),
     C: inkIn(page, layout.check) || page.stars > 0 || Boolean(old && [old.good, old.bad, old.reason].some(has)),
     A: inkIn(page, layout.action) || has(old?.action),
   };
 }
 
-// 曜日ごとの列。上はメモ、下は時間
+// 曜日ごとの列。上は番号付きの3行、下は時間
 function drawDay(ctx, layout, d, i) {
-  const { cw, left, time, allDay } = layout;
+  const { cw, time, allDay } = layout;
   const holiday = holidayName(d.key);
   const red = i === 6 || holiday;
   const today = d.key === toKey(new Date());
@@ -341,16 +343,21 @@ function drawDay(ctx, layout, d, i) {
   const color = today ? COLORS.white : red ? COLORS.red : COLORS.ink;
   textMiddle(ctx, String(d.date.getDate()), d.x + 15, 135, 20, color, 'left', true);
   textMiddle(ctx, d.name, d.x + cw - 17, 135, 14, color, 'right');
-  if (holiday) textMiddle(ctx, holiday, d.x + 8, allDay.y + 54, 10, COLORS.red);
+  if (holiday) textMiddle(ctx, holiday, d.x + 42, 135, 9, color);
+
+  for (let n = 0; n < 3; n++) {
+    const y = allDay.y + 10 + n * 32;
+    textMiddle(ctx, String(n + 1), d.x + 15, y + 17, 11, COLORS.half, 'center', true);
+    for (let px = d.x + 26; px < d.x + cw - 10; px += 6) dot(ctx, px, y + 29, 0.9, COLORS.half);
+  }
 
   // 1時間ごとの線と、その高さの中央にそろえた数字。30分は小さなひし形
   for (let h = 8; h <= 23; h++) {
     const y = time.y + (h - 8) * 42;
-    // 月曜は紙の左端に、火曜以降は列の中に数字を書く
-    const numberX = i === 0 ? left - 16 : d.x + 14;
+    const numberX = d.x + 14;
     const end = d.x + cw - 12;
     textMiddle(ctx, String(h), numberX, y, 12, COLORS.sub, 'center', true);
-    line(ctx, d.x + (i === 0 ? 6 : 24), y, end, y, COLORS.line, 1.5);
+    line(ctx, d.x + 24, y, end, y, COLORS.line, 1.5);
     shape(ctx, rhombus(end, y, 3.5), PDCA.A);
     shape(ctx, rhombus(numberX, y + 21, 3), null, COLORS.half);
   }
@@ -382,12 +389,13 @@ function drawWeek(ctx, layout, page, previous) {
   ctx.restore();
 
   days.forEach((d, i) => drawDay(ctx, layout, d, i));
+  panel(ctx, layout.memo, 'メモ', 28);
 
   if (old) {
     days.forEach((d, i) => {
       const lines = old.tasks.filter((t) => t.days[i]).map((t) => `✓${t.name}`);
       wrapped(ctx, [old.memos[i], ...lines].filter(Boolean).join('\n'),
-        box(d.x + 8, allDay.y + 4, cw - 16, 56), 11);
+        box(d.x + 26, allDay.y + 10, cw - 34, 100), 11);
     });
   }
 
@@ -407,7 +415,7 @@ function drawWeek(ctx, layout, page, previous) {
     if (old?.tasks[i]) wrapped(ctx, old.tasks[i].name, box(r.x + 44, r.y + 12, r.w - 52, 18));
   });
   if (old && old.tasks.length > TODO_COUNT) {
-    text(ctx, `ほか${old.tasks.length - TODO_COUNT}件（記録一覧で確認）`, 576, 931, 11, COLORS.sub, 'right');
+    text(ctx, `ほか${old.tasks.length - TODO_COUNT}件（記録一覧で確認）`, 826, 979, 11, COLORS.sub, 'right');
   }
 
   panel(ctx, layout.check, 'Check（振り返り）', 25);

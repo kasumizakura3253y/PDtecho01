@@ -146,6 +146,36 @@ function parsePage(raw) {
   };
 }
 
+// ---- 週のページの配置を変えたときの、手書きの移し替え ----
+// SHEET_VERSION 1：横幅1180の配置。2：右にメモ欄がある配置
+const SHEET_VERSION = 2;
+
+// 線の形は変えず、書かれていた欄が移動した分だけ、線をまるごと動かす
+function moveStroke(s) {
+  const xs = s.p.filter((_, i) => i % 2 === 0);
+  const ys = s.p.filter((_, i) => i % 2 === 1);
+  const middle = (list) => (list.reduce((a, b) => Math.min(a, b)) + list.reduce((a, b) => Math.max(a, b))) / 2;
+  const x = middle(xs);
+  const y = middle(ys);
+  let dx = 0;
+  let dy = 0;
+  if (y >= 910) {
+    // 下の段：To-Doの左の区画、右の区画、Check・Action・アドバイス
+    dx = x >= 595 ? 250 : x >= 300 ? 125 : 0;
+    dy = 48;
+  } else if (y >= 119) {
+    // 曜日の列。8時以降は、上の3行を広げた分だけ下がる
+    const oldWidth = 1126 / 7;
+    const day = Math.max(0, Math.min(6, Math.floor((x - 44) / oldWidth)));
+    dx = day === 0 ? -18 : -34 + day * (1160 / 7 - oldWidth);
+    dy = y >= 214 ? 48 : 0;
+  }
+  const round = (v) => Math.round(v * 10) / 10;
+  return { c: s.c, w: s.w, p: s.p.map((v, i) => round(v + (i % 2 ? dy : dx))) };
+}
+
+const upgradeWeekPage = (page) => ({ ...page, strokes: page.strokes.map(moveStroke) });
+
 // 前の版の記録を、週のページに変換する
 function pageFromLegacy(week) {
   const page = emptyPage();
@@ -164,10 +194,12 @@ function parseBackup(json) {
       if (!validPageKey(`w:${date}`)) throw broken();
       pages[`w:${date}`] = pageFromLegacy(parseLegacyWeek(week));
     }
-  } else if (raw.version === 2 && isObject(raw.pages)) {
+  } else if ((raw.version === 2 || raw.version === 3) && isObject(raw.pages)) {
+    // version 2 は前の配置で書き出したファイルなので、週の手書きを移し替える
     for (const [key, page] of Object.entries(raw.pages)) {
       if (!validPageKey(key)) throw broken();
-      pages[key] = parsePage(page);
+      const parsed = parsePage(page);
+      pages[key] = raw.version === 2 && key.startsWith('w:') ? upgradeWeekPage(parsed) : parsed;
     }
   } else {
     throw new Error('対応していない形式です');

@@ -47,8 +47,27 @@ function transaction(stores, mode, work) {
   });
 }
 
+// 前の配置で保存した週の手書きを、一度だけ新しい配置へ移す。
+// 移し替えと「移した印」は同時に保存されるので、途中で失敗すれば元のまま残る
+function upgradeSheet() {
+  return transaction(['pages', 'meta'], 'readwrite', (tx) => {
+    const meta = tx.objectStore('meta');
+    meta.get('sheet').onsuccess = (found) => {
+      if (found.target.result === SHEET_VERSION) return;
+      tx.objectStore('pages').openCursor().onsuccess = (e) => {
+        const cursor = e.target.result;
+        if (!cursor) return;
+        if (cursor.key.startsWith('w:')) cursor.update(upgradeWeekPage(parsePage(cursor.value)));
+        cursor.continue();
+      };
+      meta.put(SHEET_VERSION, 'sheet');
+    };
+  });
+}
+
 async function loadAll() {
   db = await openDb();
+  await upgradeSheet();
   const found = await transaction(['pages', 'meta'], 'readonly', (tx) => ({
     keys: tx.objectStore('pages').getAllKeys(),
     values: tx.objectStore('pages').getAll(),
@@ -498,7 +517,7 @@ function backupView() {
   ];
 }
 
-const backupJson = () => JSON.stringify({ app: 'pdca-techo', version: 2, pages: Object.fromEntries(pages) });
+const backupJson = () => JSON.stringify({ app: 'pdca-techo', version: 3, pages: Object.fromEntries(pages) });
 
 async function exportBackup() {
   if (!db) {
@@ -544,6 +563,7 @@ async function restore(input) {
       store.clear();
       for (const [key, page] of entries) store.put(page, key);
       tx.objectStore('meta').put(true, 'migrated');
+      tx.objectStore('meta').put(SHEET_VERSION, 'sheet');
     });
   } catch (e) {
     alert('復元できませんでした。iPadの空き容量を確認してください。');
